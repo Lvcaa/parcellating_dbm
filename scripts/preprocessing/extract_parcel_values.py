@@ -26,6 +26,7 @@ import shlex
 import subprocess
 import sys
 import tempfile
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime
 from pathlib import Path
 from zoneinfo import ZoneInfo
@@ -50,6 +51,8 @@ def parse_args():
     parser.add_argument('--output-dir', type=Path, default=PROJECT_ROOT / 'outputs/subjects_parcels')
     parser.add_argument('--min-voxels', type=int, default=15, help='Drop parcels smaller than this.')
     parser.add_argument('--limit', type=int, help='Only the first N eligible subjects (for testing).')
+    parser.add_argument('--num-workers', type=int, default=1,
+                        help='Subjects processed at once; each needs about 1.2 GB RAM.')
     return parser.parse_args()
 
 
@@ -133,20 +136,35 @@ def extract_subject(subject, warps_root, parcels, output_dir):
     partial.replace(folder / f'{subject}.npz')
 
 
-def process_subjects(subjects, warps_root, parcels, output_dir):
-    """Loop over subjects; one failure is recorded and does not stop the rest."""
+def process_subjects(subjects, warps_root, parcels, output_dir, num_workers):
+    """Process several subjects at once; one failure does not stop the rest."""
     results = {'done': [], 'already_done': [], 'failed': {}}
-    for number, subject in enumerate(subjects, start=1):
-        if (output_dir / subject / f'{subject}.npz').is_file():
-            results['already_done'].append(subject)
-            continue
-        try:
-            extract_subject(subject, warps_root, parcels, output_dir)
-            results['done'].append(subject)
-            print(f'[{number}/{len(subjects)}] {subject} done', flush=True)
-        except Exception as error:
-            results['failed'][subject] = str(error)
-            print(f'[{number}/{len(subjects)}] {subject} FAILED: {error}', flush=True)
+    pending = []
+    for subject in subjects:
+        finished = (output_dir / subject / f'{subject}.npz').is_file()
+        (results['already_done'] if finished else pending).append(subject)
+    count = len(results['already_done'])
+    print(f'{count} already done, {len(pending)} to process', flush=True)
+
+    # Threads are enough: the heavy work is the ANTs subprocess and disk reads.
+    pool = ThreadPoolExecutor(max_workers=num_workers)
+    try:
+        futures = {pool.submit(extract_subject, subject, warps_root, parcels, output_dir): subject
+                   for subject in pending}
+        # Subjects finish in any order, so count them as they arrive.
+        for count, future in enumerate(as_completed(futures), start=count + 1):
+            subject = futures[future]
+            try:
+                future.result()
+                results['done'].append(subject)
+                print(f'[{count}/{len(subjects)}] {subject} done', flush=True)
+            except Exception as error:
+                results['failed'][subject] = str(error)
+                print(f'[{count}/{len(subjects)}] {subject} FAILED: {error}', flush=True)
+    finally:
+        # On Ctrl+C, drop the queued subjects instead of working through them.
+        pool.shutdown(cancel_futures=True)
+    results['done'].sort()
     return results
 
 
@@ -165,7 +183,8 @@ def main():
     save_manifest(args.output_dir, manifest)
     print_settings(run)
 
-    run.update(process_subjects(subjects, args.warps_root, parcels, args.output_dir))
+    run.update(process_subjects(subjects, args.warps_root, parcels, args.output_dir,
+                                args.num_workers))
     run['finished'] = rome_time()
     save_manifest(args.output_dir, manifest)
 
