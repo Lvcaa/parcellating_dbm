@@ -7,11 +7,16 @@ WassersteinDistanceComputer. Reads the step 1 folder and writes
     similarity  float32 (parcels x parcels), diagonal 1
     parcel_ids  atlas label of each row and column
 
+With --center-parcels each parcel's mean is subtracted from its values before
+the distances, so only the shape of the distributions is compared. The folder
+is then sim_<quantiles>_centered.
+
 Finished subjects are skipped on a rerun.
 
 Usage:
     python3 scripts/graph_building/compute_similarity_matrices.py --limit 3
     python3 scripts/graph_building/compute_similarity_matrices.py --num-workers 4
+    python3 scripts/graph_building/compute_similarity_matrices.py --center-parcels
 """
 
 import argparse
@@ -39,6 +44,8 @@ def parse_args():
     parser.add_argument('--output-root', type=Path,
                         default=PROJECT_ROOT / 'outputs/wasserstein_similarities')
     parser.add_argument('--quantiles', type=int, default=500)
+    parser.add_argument('--center-parcels', action='store_true',
+                        help="Subtract each parcel's mean before computing distances.")
     parser.add_argument('--num-workers', type=int, default=1, help='Subjects computed at once.')
     parser.add_argument('--limit', type=int, help='Only the first N subjects (for testing).')
     return parser.parse_args()
@@ -59,11 +66,13 @@ def load_subjects(input_dir, subjects):
     return data
 
 
-def compute_subject(subject, values, offsets, parcel_ids, quantiles, output_dir):
+def compute_subject(subject, values, offsets, parcel_ids, quantiles, center_parcels, output_dir):
     """Hand one subject's parcels to the computer and save the full matrix."""
     computer = WassersteinDistanceComputer(similarity_formula=SIM_FORMULA_EXP,
                                            quantile_count=quantiles)
     parcels = [values[start:stop] for start, stop in zip(offsets[:-1], offsets[1:])]
+    if center_parcels:
+        parcels = [parcel - parcel.mean() for parcel in parcels]
     result = computer.compute(computer.prepare_features(parcels),
                               compute_weighted_degree=False, return_similarity_matrix=True)
 
@@ -76,12 +85,14 @@ def compute_subject(subject, values, offsets, parcel_ids, quantiles, output_dir)
     partial.replace(folder / f'{subject}.npz')
 
 
-def process_subjects(data, quantiles, output_dir, num_workers, already_done, total):
+def process_subjects(data, quantiles, center_parcels, output_dir, num_workers, already_done,
+                     total):
     """Compute the loaded subjects; one failure does not stop the rest."""
     results = {'done': [], 'already_done': already_done, 'failed': {}}
     pool = ProcessPoolExecutor(max_workers=num_workers)
     try:
-        futures = {pool.submit(compute_subject, subject, *arrays, quantiles, output_dir): subject
+        futures = {pool.submit(compute_subject, subject, *arrays, quantiles, center_parcels,
+                               output_dir): subject
                    for subject, arrays in data.items()}
         for count, future in enumerate(as_completed(futures), start=len(already_done) + 1):
             subject = futures[future]
@@ -111,6 +122,9 @@ def start_manifest(args, output_dir):
         'atlas_sha256': step1['atlas_sha256'],
         'parcel_count': step1['parcel_count'],
     }
+    # Only recorded when on, so manifests written before this flag still match.
+    if args.center_parcels:
+        settings['center_parcels'] = True
     path = output_dir / 'manifest.json'
     manifest = json.loads(path.read_text()) if path.is_file() else {'settings': settings, 'runs': []}
     if manifest['settings'] != settings:
@@ -136,7 +150,8 @@ def start_manifest(args, output_dir):
 
 def main():
     args = parse_args()
-    output_dir = args.output_root / f'sim_{args.quantiles}'
+    suffix = '_centered' if args.center_parcels else ''
+    output_dir = args.output_root / f'sim_{args.quantiles}{suffix}'
     subjects = sorted(path.parent.name for path in args.input_dir.glob('sub-*/sub-????.npz'))
     if not subjects:
         raise ValueError(f'No step 1 files under {args.input_dir}')
@@ -150,8 +165,8 @@ def main():
     print(f'{len(already_done)} already done, loading {len(pending)} subjects', flush=True)
 
     data = load_subjects(args.input_dir, pending)
-    run.update(process_subjects(data, args.quantiles, output_dir, args.num_workers,
-                                already_done, len(subjects)))
+    run.update(process_subjects(data, args.quantiles, args.center_parcels, output_dir,
+                                args.num_workers, already_done, len(subjects)))
     run['finished'] = rome_time()
     save_manifest(output_dir, manifest)
 
