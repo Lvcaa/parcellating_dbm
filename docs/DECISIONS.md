@@ -45,3 +45,16 @@ with a date; if a choice changes, add a new entry instead of rewriting the old o
 - Age and sex matching: later. The cohort table stays unmatched.
 - Where MATLAB runs for NBS.
 - Whether OASIS-3 documentation itself defines Healthy/Unhealthy this way.
+
+## 2026-11-30
+
+### NBS cohort and model
+- Use **every subject** with a matrix and complete covariates: 1219 (4 of 1223
+  lack education).
+- Later, if there is time: try age and sex matching (within ±1 year, same sex;
+  a preview gave 408 per group).
+- Covariates: scanner, age, sex, education.
+- Scanner is coded from the matched raw scan: TrioTim (reference), Biograph mMR,
+  MAGNETOM Vida, and one group for both 1.5T models (Sonata, Avanto).
+- Inputs built by `scripts/graph_building/prepare_nbs_inputs.py` into
+  `outputs/nbs/<similarity folder name>/`.
