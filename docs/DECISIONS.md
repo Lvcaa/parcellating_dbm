@@ -58,3 +58,59 @@ with a date; if a choice changes, add a new entry instead of rewriting the old o
   MAGNETOM Vida, and one group for both 1.5T models (Sonata, Avanto).
 - Inputs built by `scripts/graph_building/prepare_nbs_inputs.py` into
   `outputs/nbs/<similarity folder name>/`.
+
+### Clinical groups for the pairwise comparisons
+Status is judged at the MRI: the visit nearest the scan, within **180 days**.
+
+| Group | Rule | n (of 1219) | Mean age | Male |
+|---|---|---|---|---|
+| Demented | D1 `DEMENTED = 1` and CDR >= 0.5 (any cause) | 225 | 75.6 | 56% |
+| MCI | CDR = 0.5 and not `DEMENTED` | 73 | 74.2 | 48% |
+| CDR 0 stable | CDR 0 at every visit, at least 2 visits | 551 | 68.1 | 39% |
+| Progressor | CDR 0 at MRI, never above 0 before, above 0 later | 135 | 73.6 | 48% |
+
+- Comparisons: Demented vs CDR 0 stable, vs MCI, vs Progressor.
+- "MCI" here is operational (impaired without dementia), not an explicit D1 MCI
+  flag, which would leave 36.
+- "Stable" means not observed to progress; follow-up length varies.
+- Built by `scripts/preprocessing/build_clinical_groups.py` into
+  `data/clinical_groups.json` (not in git).
+- Open: correction for multiple testing across the planned runs.
+
+### Two group definitions, fixed before any group comparison was run
+
+**Primary** (`data/clinical_groups.json`): the table above, unchanged.
+
+**Strict** (`data/clinical_groups_strict.json`, `--strict`): a sensitivity
+analysis; always a subset of the primary groups.
+
+| Group | Extra rule | Primary n | Strict n |
+|---|---|---|---|
+| Demented | CDR and diagnosis visits at or before the scan | 225 | 201 |
+| MCI | no CDR 0 at any later visit | 73 | 39 |
+| CDR 0 stable | followed at least 3 years after the scan | 551 | 400 |
+| Progressor | CDR > 0 within 5 years, still > 0 at last visit | 135 | 56 |
+
+- Primary results are the ones tested and corrected for. Strict results are
+  reported as sensitivity analyses, whatever they show.
+- Strict runs use the uncentred similarities only.
+- Known limits: 3 primary "demented" subjects were CDR 0 before the scan;
+  strict MCI and progressor groups are small; requiring follow-up favours people
+  who kept returning. The 3 and 5 year limits are judgement calls.
+
+## 2026-12-02
+
+Exploratory experiments of this date (NBS biological evaluation against an answer key; centred-signal
+checks) were moved to `docs/experiments/DECISIONS_experiments.md` on 2026-12-03.
+
+### Per-parcel Cohen's d summary (planned)
+
+Planned, descriptive work: effect sizes per parcel, so NBS and voxel-wise results can be read side by side.
+- `scripts/nbs/summarize_nbs_effects.py`: edge d = −t·√(1/n₁+1/n₂) from each NBS `test_stat` (group sizes from
+  the stored design); parcel d = mean edge d over its 1907 edges. Uncentred → `outputs/nbs/effects/`,
+  centred → `outputs/nbs/effects_centered/`.
+- `scripts/voxelwise/summarize_tstat_parcels.py`: Dimitri's voxel t-maps (`tstat.zip`, now in `outputs/voxel-wise-dimitri/`, run n1000_gm, his groups)
+  → voxel d, averaged per `atlas_FSL` parcel → `outputs/voxel-wise-dimitri/parcel_d_tstat.csv`.
+- Direction everywhere: **reference − patient group** (healthy / less impaired first). d > 0 = reference has
+  higher similarity or more volume.
+- Viewer: `scripts/analysis/nbs_vs_voxelwise_effects.ipynb`. d ignores covariates; descriptive only.
