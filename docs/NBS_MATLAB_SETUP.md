@@ -1,5 +1,11 @@
 # Network-based statistics with NBS v1.2
 
+> **Note (2026-11-30):** this page describes how run 01 was prepared (944
+> parcels, test split, 15 quantiles). Its export script and the old design-matrix
+> script have been removed; both remain on `master`. New inputs come from
+> `extract_parcel_values.py`, `compute_similarity_matrices.py` and
+> `prepare_nbs_inputs.py`; current choices are in [DECISIONS.md](DECISIONS.md).
+
 The quickest route is the **original NBS v1.2 MATLAB GUI** from [NITRC](https://www.nitrc.org/projects/nbs/). Its [reference manual](https://www.nitrc.org/frs/download.php/5331/Reference_Manual_NBS_v1.2.pdf) specifies the following setup.
 
 1. **Prepare one similarity matrix per subject.** Use the same 944 retained parcels in the same order for everyone. Put the symmetric matrices in one MATLAB variable shaped `944 × 944 × number_of_subjects`, then save it as a `.mat` file containing **only that variable**. Slice 3 must correspond to row 3 of the design matrix. The toolbox also accepts separate text files, but the single array makes ordering easier to verify. Do not feed it the weighted-degree vectors from [t_tests.ipynb](../scripts/analysis/t_tests.ipynb). [NBS input specification](https://www.nitrc.org/frs/download.php/5331/Reference_Manual_NBS_v1.2.pdf)
