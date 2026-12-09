@@ -12,3 +12,4 @@ leidenalg
 torch
 matplotlib
 seaborn
+h5py
