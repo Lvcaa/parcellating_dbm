@@ -8,7 +8,7 @@ evaluated, then thresholds edges and runs Leiden. The full target can allocate
 substantial RAM; begin with a smaller node count.
 
 Usage:
-    python scripts/benchmarks/phase1_feasibility.py [options]
+    python scripts/experiments/benchmarks/phase1_feasibility.py [options]
 
 Parameters:
     --nodes INT              Parcels (default: 36000).
@@ -19,8 +19,8 @@ Parameters:
     --save-report            Write a timestamped report to outputs/benchmarks.
 
 Examples:
-    python scripts/benchmarks/phase1_feasibility.py --nodes 1000 --voxels 27 --r-threshold 0.5 --leiden-density 0.02
-    python scripts/benchmarks/phase1_feasibility.py --save-report
+    python scripts/experiments/benchmarks/phase1_feasibility.py --nodes 1000 --voxels 27 --r-threshold 0.5 --leiden-density 0.02
+    python scripts/experiments/benchmarks/phase1_feasibility.py --save-report
 """
 
 import argparse
@@ -37,7 +37,7 @@ import leidenalg
 import numpy as np
 
 SCRIPT_PATH = Path(__file__).resolve()
-PROJECT_ROOT = SCRIPT_PATH.parents[2] if len(SCRIPT_PATH.parents) > 2 else Path.cwd()
+PROJECT_ROOT = SCRIPT_PATH.parents[3] if len(SCRIPT_PATH.parents) > 3 else Path.cwd()
 OUTPUTS_DIR = PROJECT_ROOT / "outputs" / "benchmarks"
 
 

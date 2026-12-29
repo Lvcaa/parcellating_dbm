@@ -10,4 +10,4 @@ From: python:3.11-slim
 
 %runscript
     cd /app
-    exec python scripts/benchmarks/fake_matrix_stress_test.py "$@"
+    exec python scripts/experiments/benchmarks/fake_matrix_stress_test.py "$@"

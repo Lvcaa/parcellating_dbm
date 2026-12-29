@@ -7,7 +7,7 @@ not a graph community-detection method. The existing filename intentionally
 uses the spelling ``feasability``.
 
 Usage:
-    python scripts/benchmarks/phase1_feasability_mini_k_means.py [options]
+    python scripts/experiments/benchmarks/phase1_feasability_mini_k_means.py [options]
 
 Parameters:
     --nodes INT              Parcels (default: 36000).
@@ -19,8 +19,8 @@ Parameters:
     --save-report            Write a timestamped text report.
 
 Examples:
-    python scripts/benchmarks/phase1_feasability_mini_k_means.py --nodes 1000 --leiden-density 0.10
-    python scripts/benchmarks/phase1_feasability_mini_k_means.py --nodes 36000 --leiden-density 0.30 --n-clusters 100 --save-report
+    python scripts/experiments/benchmarks/phase1_feasability_mini_k_means.py --nodes 1000 --leiden-density 0.10
+    python scripts/experiments/benchmarks/phase1_feasability_mini_k_means.py --nodes 36000 --leiden-density 0.30 --n-clusters 100 --save-report
 """
 
 import argparse
@@ -37,7 +37,7 @@ import numpy as np
 from sklearn.cluster import MiniBatchKMeans
 
 SCRIPT_PATH = Path(__file__).resolve()
-PROJECT_ROOT = SCRIPT_PATH.parents[2] if len(SCRIPT_PATH.parents) > 2 else Path.cwd()
+PROJECT_ROOT = SCRIPT_PATH.parents[3] if len(SCRIPT_PATH.parents) > 3 else Path.cwd()
 DEFAULT_OUTPUTS_DIR = PROJECT_ROOT / "outputs" / "benchmarks"
 
 THRESHOLD_CLUSTER_S = 5 * 60

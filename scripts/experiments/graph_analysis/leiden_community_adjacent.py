@@ -10,7 +10,7 @@ import numpy as np
 from scipy.stats import wasserstein_distance
 
 
-PROJECT_ROOT = Path(__file__).resolve().parents[2]
+PROJECT_ROOT = Path(__file__).resolve().parents[3]
 RUN_ROOT = PROJECT_ROOT / "outputs/cohorts/oasis3/runs/connected-atlas-8cf3dc8f"
 GRAPH_PATH = PROJECT_ROOT / (
     "outputs/atlases/atlas-8cf3dc8f/"
