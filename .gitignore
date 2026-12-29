@@ -2,6 +2,7 @@ __pycache__/
 .venv/
 *.pyc
 outputs/
+/shared_results/
 containers/parcellating_dbm.def
 parcellation-test.tar
 .claude/
