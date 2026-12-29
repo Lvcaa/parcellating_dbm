@@ -113,4 +113,4 @@ Planned, descriptive work: effect sizes per parcel, so NBS and voxel-wise result
   → voxel d, averaged per `atlas_FSL` parcel → `outputs/voxel-wise-dimitri/parcel_d_tstat.csv`.
 - Direction everywhere: **reference − patient group** (healthy / less impaired first). d > 0 = reference has
   higher similarity or more volume.
-- Viewer: `scripts/analysis/nbs_vs_voxelwise_effects.ipynb`. d ignores covariates; descriptive only.
+- Viewer: `scripts/experiments/external_comparison/nbs_vs_voxelwise_effects.ipynb`. d ignores covariates; descriptive only.

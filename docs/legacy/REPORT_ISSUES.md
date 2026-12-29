@@ -29,12 +29,12 @@ The current biological maps should therefore be treated as exploratory rather th
 
 The likely cause is the legacy parcelizer:
 
-- Its neighbour check can never trigger: the expression is bounded by 3 but is tested against `> 3` in [`sub_parcels_equal_size.py`](../scripts/parcellation/sub_parcels_equal_size.py#L88).
-- Its global centroid-slot assignment does not preserve spatial connectivity in [`sub_parcels_equal_size.py`](../scripts/parcellation/sub_parcels_equal_size.py#L130).
+- Its neighbour check can never trigger: the expression is bounded by 3 but is tested against `> 3` in [`sub_parcels_equal_size.py`](../../scripts/parcellation/sub_parcels_equal_size.py#L88).
+- Its global centroid-slot assignment does not preserve spatial connectivity in [`sub_parcels_equal_size.py`](../../scripts/parcellation/sub_parcels_equal_size.py#L130).
 
-A corrected implementation already exists and explicitly rejects disconnected parcels in [`second_roi_test.py`](../scripts/parcellation/separate_cases/second_roi_test.py#L500), but the current ROI outputs were not generated with it.
+A corrected implementation already exists and explicitly rejects disconnected parcels in `second_roi_test.py` (historical filename), but the current ROI outputs were not generated with it.
 
-The atlas validator did not catch this because it checks only the number of files per label, not connectivity, coverage, overlaps, or mask hashes: [`check_roi_counts.py`](../scripts/validation/check_roi_counts.py#L52).
+The atlas validator did not catch this because it checks only the number of files per label, not connectivity, coverage, overlaps, or mask hashes: [`check_roi_counts.py`](../../scripts/validation/check_roi_counts.py#L52).
 
 ### Impact
 
@@ -44,7 +44,7 @@ A single parcel can represent distant voxels, blurring anatomical localization a
 
 **Severity:** High — current inference is substantially confounded.
 
-The thresholded analysis in [`t_tests.ipynb`](../scripts/analysis/t_tests.ipynb) uses unadjusted Welch tests. The included groups have the following characteristics:
+The thresholded analysis in [`t_tests.ipynb`](../../scripts/experiments/weighted_degree/t_tests.ipynb) uses unadjusted Welch tests. The included groups have the following characteristics:
 
 | Characteristic | Healthy | Unhealthy |
 |---|---:|---:|
@@ -55,7 +55,7 @@ The thresholded analysis in [`t_tests.ipynb`](../scripts/analysis/t_tests.ipynb)
 
 The education difference has `p = 0.0039`.
 
-Using the repository's existing age/sex/education-adjusted GLM from [`parcel_statistics.py`](../scripts/analysis/parcel_statistics.py#L140) changes the number of discoveries dramatically:
+Using the repository's existing age/sex/education-adjusted GLM from [`parcel_statistics.py`](../../scripts/analysis/parcel_statistics.py#L140) changes the number of discoveries dramatically:
 
 | Percentile | Welch/BH discoveries | Adjusted GLM/BH discoveries |
 |---:|---:|---:|
@@ -74,7 +74,7 @@ The current maps containing 204–235 significant parcels should not be interpre
 
 **Severity:** Medium — consequential methodological choice, not a coding bug.
 
-Each subject calculates its own threshold in [`thresholded_similarity_graph.py`](../scripts/graph_building/thresholded_similarity_graph.py#L190). This forces nearly identical graph densities:
+Each subject calculates its own threshold in [`thresholded_similarity_graph.py`](../../scripts/graph_building/thresholded_similarity_graph.py#L190). This forces nearly identical graph densities:
 
 | Percentile threshold | Edges retained |
 |---:|---:|
@@ -108,7 +108,7 @@ Every parcel is compared with all other 83,441 parcels, irrespective of anatomy 
 | Right cortex | 27.62% |
 | CSF | 22.70% |
 
-These three labels represent `78.23%` of all graph nodes. The stated grey-matter label set also includes CSF and ventricles in [`const.py`](../scripts/const.py#L68).
+These three labels represent `78.23%` of all graph nodes. The stated grey-matter label set also includes CSF and ventricles in [`const.py`](../../scripts/const.py#L68).
 
 Consequently, weighted degree primarily measures similarity to a global cortex/CSF-dominated distribution. Small structures contribute very little to another parcel's degree.
 
@@ -127,7 +127,7 @@ Weak global separation is also present in the direct data, so it is not created 
 
 **Severity:** Medium — reproducibility and selection risk.
 
-[`splits.json`](../data/splits.json) specifies:
+`data/splits.json` specifies:
 
 - 150 Healthy test subjects.
 - 150 Unhealthy test subjects.
@@ -145,7 +145,7 @@ The resulting 121+121 cohort remains sex-balanced, but it is not the complete in
 
 **Severity:** Medium/low — missing provenance and QC, with no evidence that current Jacobians are wrong.
 
-The script defaults to non-geometric Jacobians in [`compute_log_jacobian.py`](../scripts/registration/compute_log_jacobian.py#L84).
+The script defaults to non-geometric Jacobians in [`compute_log_jacobian.py`](../../scripts/registration/compute_log_jacobian.py#L84).
 
 ANTs currently documents the geometric command (`... 1 1`) for morphometry and notes that older non-geometric calculations could be affected by an orientation bug:
 
@@ -184,7 +184,7 @@ All 1,188 vector outputs have unique source-Jacobian hashes. Five complete subje
 
 **Severity:** Medium — regression protection is currently unavailable.
 
-The test suite fails before running because [`test_pipeline_smoke.py`](../tests/test_pipeline_smoke.py#L21) imports the removed `export_vectors` API. The vector exporter was renamed to `extract_vectors`, but the tests were not updated.
+The test suite fails before running because [`test_pipeline_smoke.py`](../../tests/test_pipeline_smoke.py#L21) imports the removed `export_vectors` API. The vector exporter was renamed to `extract_vectors`, but the tests were not updated.
 
 This did not corrupt the existing outputs, but the repository currently lacks a working regression gate.
 

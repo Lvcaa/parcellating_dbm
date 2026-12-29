@@ -65,8 +65,9 @@ Only one parcel has a bound above 80 mm, and its exact diameter is 85.6 mm;
 all others have bounds below 76 mm. Thus no parcel in this atlas repeats the
 reported 130-voxel pairwise span. Some parcels still cover long anatomical
 strips, which may dilute localized effects even though their voxels are
-connected. Orthogonal projections of the longest parcels and a comparison
-parcel are in [the spatial QC figure](figures/atlas_1000_voxel_spatial_qc.png).
+connected. The spatial QC figure showed orthogonal projections of the longest
+parcels and a comparison parcel. The original file
+`docs/figures/atlas_1000_voxel_spatial_qc.png` is missing from this checkout.
 
 ## Interpretation
 

@@ -13,7 +13,7 @@ checking (shape/affine/plausibility) is deliberately **not** implemented
 either, for the same reason — the warps are trusted.
 
 The whole sequence below is implemented end to end in
-[`scripts/pipelines/run_full_pipeline.sh`](../scripts/pipelines/run_full_pipeline.sh).
+[`scripts/pipelines/run_full_pipeline.sh`](../../scripts/pipelines/run_full_pipeline.sh).
 
 ---
 
