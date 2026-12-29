@@ -12,4 +12,4 @@ RUN pip install --no-cache-dir -r requirements.txt
 COPY . .
 
 # Default: run the benchmark script from the reorganized scripts folder
-CMD ["python", "scripts/benchmarks/fake_matrix_stress_test.py"]
+CMD ["python", "scripts/experiments/benchmarks/fake_matrix_stress_test.py"]

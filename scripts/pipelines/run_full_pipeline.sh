@@ -30,7 +30,7 @@
 # non-definitive; re-run with was,kl,meiq once the KL similarity
 # transform is fixed, before drawing any conclusions.
 
-# Use a validated connected atlas; see docs/SUPPORTED_WORKFLOW.md.
+# Use a validated connected atlas; see docs/legacy/SUPPORTED_WORKFLOW.md.
 set -euo pipefail
 
 PROJECT_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
